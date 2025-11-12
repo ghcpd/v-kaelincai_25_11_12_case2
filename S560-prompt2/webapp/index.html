@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Real-time Cart Pricing Demo — Project A (Stale) & Project B (Reactive)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+  <main class="max-w-5xl mx-auto">
+    <h1 class="text-3xl font-bold mb-4">Real-time Cart Pricing Demo</h1>
+    <p class="text-gray-600 mb-6">Project A: Pre-Improvement (stale cart) — totals update only after refresh. Project B: Post-Improvement (reactive cart) — live updates and inline validation.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Project A -->
+      <section id="project-a" class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-2">Project A — Stale Cart</h2>
+        <p class="text-sm text-gray-500 mb-4">Totals only update after pressing the <span class="font-medium">Refresh totals</span> button or reloading the page.</p>
+        <div id="cart-a" class="space-y-4">
+          <!-- Items rendered by JS -->
+          <div id="items-a"></div>
+        </div>
+        <div class="mt-4 flex items-center gap-3">
+          <button id="refresh-a" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Refresh totals</button>
+          <button id="reload-a" class="px-4 py-2 bg-gray-200 rounded">Reload page</button>
+          <span class="ml-auto text-lg font-semibold">Total: $<span id="total-a">0.00</span></span>
+        </div>
+        <p class="text-xs text-gray-400 mt-2">Only a manual refresh triggers server recalculation, simulating an unoptimized workflow.</p>
+      </section>
+
+      <!-- Project B -->
+      <section id="project-b" class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-2">Project B — Reactive Cart</h2>
+        <p class="text-sm text-gray-500 mb-4">Instant price recalculation on quantity change, inline validation, optimistic updates, and graceful rollback on failure.</p>
+        <div id="cart-b" class="space-y-4">
+          <div id="items-b"></div>
+        </div>
+        <div class="mt-4 flex items-center gap-3">
+          <button id="simulate-fail" class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">Simulate backend failure</button>
+          <span class="ml-auto text-lg font-semibold">Total: $<span id="total-b">0.00</span></span>
+        </div>
+        <div class="text-xs text-gray-400 mt-2">Updates happen locally and are synced to backend; errors will show and revert the change.</div>
+      </section>
+    </div>
+
+    <hr class="my-8"/>
+    <section class="p-6 bg-white rounded shadow">
+      <h3 class="font-semibold mb-2">Notes</h3>
+      <ul class="list-disc list-inside text-gray-700">
+        <li>Flask backends are available at <code>http://localhost:5000</code> (Project A API) and <code>http://localhost:5001</code> (Project B API)</li>
+        <li>Run the static server for the frontend: <code>python -m http.server 3000</code> from /root/webapp</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const SHARED_ITEMS = [
+      { id: 'sku-001', name: 'Blue T-shirt', price: 19.99, qty: 1 },
+      { id: 'sku-002', name: 'Green Hoodie', price: 39.99, qty: 2 },
+      { id: 'sku-003', name: 'Yellow Cap', price: 12.5, qty: 1 }
+    ];
+
+    // Utility
+    function formatPrice(v) { return v.toFixed(2); }
+    function calcItemsTotal(items) { return items.reduce((s,i)=>s + (i.price * i.qty), 0); }
+
+    // --- Project A: Stale Cart ---
+    let itemsA = JSON.parse(JSON.stringify(SHARED_ITEMS));
+    const itemsContainerA = document.getElementById('items-a');
+    const totalA = document.getElementById('total-a');
+
+    function renderItemsA() {
+      itemsContainerA.innerHTML = '';
+      itemsA.forEach((it, idx)=>{
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-4 border rounded p-3';
+        row.innerHTML = `
+          <div class="w-1/2">
+            <div class="font-medium">${it.name}</div>
+            <div class="text-sm text-gray-500">$${formatPrice(it.price)}</div>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button data-idx="${idx}" class="px-2 py-1 bg-gray-200 rounded dec">−</button>
+            <input data-idx="${idx}" type="number" min="0" max="999" value="${it.qty}" class="w-20 p-2 border rounded text-center" />
+            <button data-idx="${idx}" class="px-2 py-1 bg-gray-200 rounded inc">+</button>
+            <div class="ml-4 font-semibold">$<span>${formatPrice(it.price * it.qty)}</span></div>
+          </div>
+        `;
+        itemsContainerA.appendChild(row);
+      });
+    }
+
+    function attachHandlersA(){
+      itemsContainerA.addEventListener('click', (ev)=>{
+        const dec = ev.target.closest('.dec');
+        const inc = ev.target.closest('.inc');
+        if (dec || inc) {
+          const idx = parseInt((dec||inc).getAttribute('data-idx'));
+          if (dec) itemsA[idx].qty = Math.max(0, itemsA[idx].qty - 1);
+          else itemsA[idx].qty = itemsA[idx].qty + 1;
+          renderItemsA();
+        }
+      });
+      itemsContainerA.addEventListener('change', (ev)=>{
+        const input = ev.target.closest('input');
+        if (input) {
+          const idx = parseInt(input.getAttribute('data-idx'));
+          const val = Number(input.value) || 0;
+          itemsA[idx].qty = val;
+          renderItemsA();
+        }
+      });
+    }
+
+    document.getElementById('refresh-a').addEventListener('click', async ()=>{
+      // call the server to get recalculated totals
+      try {
+        const resp = await fetch('http://localhost:5000/calc', { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ items: itemsA }) });
+        const data = await resp.json();
+        totalA.textContent = formatPrice(data.total);
+      } catch (err) {
+        alert('Error contacting server for calc: ' + err);
+      }
+    });
+
+    document.getElementById('reload-a').addEventListener('click', ()=> location.reload());
+
+    // initial render
+    renderItemsA();
+    attachHandlersA();
+
+    // --- Project B: Reactive Cart ---
+    let itemsB = JSON.parse(JSON.stringify(SHARED_ITEMS));
+    let simulateFail = false;
+    const itemsContainerB = document.getElementById('items-b');
+    const totalB = document.getElementById('total-b');
+
+    function renderItemsB() {
+      itemsContainerB.innerHTML = '';
+      itemsB.forEach((it, idx)=>{
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-4 border rounded p-3 transition-all duration-200 hover:shadow';
+        row.innerHTML = `
+          <div class="w-1/2">
+            <div class="font-medium">${it.name}</div>
+            <div class="text-sm text-gray-500">$${formatPrice(it.price)}</div>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button data-idx="${idx}" class="px-2 py-1 bg-gray-200 rounded dec">−</button>
+            <input data-idx="${idx}" type="number" min="0" max="999" value="${it.qty}" class="w-20 p-2 border rounded text-center" />
+            <button data-idx="${idx}" class="px-2 py-1 bg-gray-200 rounded inc">+</button>
+            <div class="ml-4 font-semibold">$<span>${formatPrice(it.price * it.qty)}</span></div>
+          </div>
+          <div class="mt-2 text-sm text-red-500 hidden" data-err-for="${idx}"></div>
+        `;
+        itemsContainerB.appendChild(row);
+      });
+      const t = calcItemsTotal(itemsB); totalB.textContent = formatPrice(t);
+    }
+
+    function setErrorB(idx, msg) {
+      const el = itemsContainerB.querySelector('[data-err-for="'+idx+'"]');
+      if (!el) return;
+      if (!msg) el.classList.add('hidden'); else { el.textContent = msg; el.classList.remove('hidden'); }
+    }
+
+    function attachHandlersB(){
+      itemsContainerB.addEventListener('click', async (ev)=>{
+        const dec = ev.target.closest('.dec');
+        const inc = ev.target.closest('.inc');
+        if (dec || inc) {
+          const idx = parseInt((dec||inc).getAttribute('data-idx'));
+          const previous = itemsB[idx].qty;
+          if (dec) itemsB[idx].qty = Math.max(0, itemsB[idx].qty - 1);
+          else itemsB[idx].qty = itemsB[idx].qty + 1;
+          renderItemsB();
+          // optimistic update: show new totals immediately, then sync with server
+          const payload = { items: itemsB, forceFail: simulateFail };
+          try {
+            const resp = await fetch('http://localhost:5001/calc', { method:'POST', headers: { 'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+            if (resp.status >= 400) {
+              throw new Error('server error');
+            }
+            const d = await resp.json();
+            // server returned final totals (maybe with corrections)
+            totalB.textContent = formatPrice(d.total);
+            setErrorB(idx, null);
+          } catch (err) {
+            // rollback optimistic change
+            itemsB[idx].qty = previous;
+            renderItemsB();
+            setErrorB(idx, 'Failed to sync to server; changes reverted.');
+          }
+        }
+      });
+
+      itemsContainerB.addEventListener('change', async (ev)=>{
+        const input = ev.target.closest('input');
+        if (input) {
+          const idx = parseInt(input.getAttribute('data-idx'));
+          const val = Number(input.value) || 0;
+          const previous = itemsB[idx].qty;
+          // inline validation: 1-99
+          if (val < 1 || val > 99) {
+            setErrorB(idx, 'Quantity must be 1–99');
+            input.value = previous; // revert invalid directly for simplicity
+            return;
+          }
+          itemsB[idx].qty = val; renderItemsB();
+          // sync to server, optimistic update
+          const payload = { items: itemsB, forceFail: simulateFail };
+          try {
+            const resp = await fetch('http://localhost:5001/calc', { method:'POST', headers: { 'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+            if (resp.status >= 400) throw new Error('server error');
+            const data = await resp.json();
+            totalB.textContent = formatPrice(data.total);
+            setErrorB(idx, null);
+          } catch (err) {
+            itemsB[idx].qty = previous;
+            renderItemsB();
+            setErrorB(idx, 'Failed to sync to server; changes reverted.');
+          }
+        }
+      });
+    }
+
+    document.getElementById('simulate-fail').addEventListener('click', ()=>{
+      simulateFail = !simulateFail; document.getElementById('simulate-fail').textContent = simulateFail ? 'Stop failure simulation' : 'Simulate backend failure';
+    });
+
+    renderItemsB(); attachHandlersB();
+
+    // simple auto-total compute update for A or B on client side when needed (for display only)
+    // For A, we keep price per row updated, but the total needs manual refresh to call server.
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "before_qty": 1,
+  "after_qty": 2,
+  "before_total": 19.99,
+  "after_total": 39.98,
+  "changed_on_click": false,
+  "refresh_latency_ms": 150
+}

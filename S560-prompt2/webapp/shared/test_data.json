@@ -1,0 +1,9 @@
+{
+  "cases": [
+    { "name": "increase single item", "actions": [{ "itemIndex": 0, "op": "inc", "times": 1 }] },
+    { "name": "bulk update quantities", "actions": [{ "itemIndex": 1, "op": "set", "value": 5 }] },
+    { "name": "invalid negative value", "actions": [{ "itemIndex": 2, "op": "set", "value": -3 }] },
+    { "name": "invalid too large value", "actions": [{ "itemIndex": 2, "op": "set", "value": 300 }] },
+    { "name": "simulate backend delay and rollback", "actions": [{ "itemIndex": 0, "op": "inc", "times": 2, "simulateFail": true }] }
+  ]
+}
