@@ -1,0 +1,7 @@
+{
+  "previous_qty": 1,
+  "after_qty": 2,
+  "ui_changed": true,
+  "server_latency_ms": 90,
+  "rollback_on_fail": true
+}
