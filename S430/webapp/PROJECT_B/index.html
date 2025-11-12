@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Post-Improvement (Reactive)</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛒 Shopping Cart - Post-Improvement</h1>
+            <p class="subtitle">✨ Real-time pricing updates with instant feedback</p>
+        </header>
+
+        <main>
+            <section class="cart-section">
+                <h2>Your Cart</h2>
+                <div id="cart-items" class="cart-items">
+                    <!-- Items will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <aside class="cart-summary">
+                <h3>Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal" class="amount">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (8%):</span>
+                    <span id="tax" class="amount">$0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span id="total" class="amount">$0.00</span>
+                </div>
+                <div id="sync-status" class="sync-status">✓ Synced</div>
+                <button id="checkout-btn" class="btn btn-success">Proceed to Checkout</button>
+            </aside>
+        </main>
+
+        <div id="notification" class="notification"></div>
+    </div>
+
+    <script src="static/app.js"></script>
+</body>
+</html>
