@@ -1,0 +1,79 @@
+{
+  "test_cases": [
+    {
+      "id": "tc_001",
+      "name": "Basic increment",
+      "actions": [
+        {"type": "increment", "item_id": 1}
+      ],
+      "expected_subtotal": 29.99,
+      "expected_total": 32.39
+    },
+    {
+      "id": "tc_002",
+      "name": "Multiple increments",
+      "actions": [
+        {"type": "increment", "item_id": 1},
+        {"type": "increment", "item_id": 1},
+        {"type": "increment", "item_id": 2}
+      ],
+      "expected_subtotal": 149.97,
+      "expected_total": 161.97
+    },
+    {
+      "id": "tc_003",
+      "name": "Decrement to minimum",
+      "actions": [
+        {"type": "decrement", "item_id": 3}
+      ],
+      "expected_subtotal": 132.98,
+      "expected_total": 143.62
+    },
+    {
+      "id": "tc_004",
+      "name": "Manual input valid",
+      "actions": [
+        {"type": "set_quantity", "item_id": 1, "value": 5}
+      ],
+      "expected_subtotal": 149.95,
+      "expected_total": 161.95
+    },
+    {
+      "id": "tc_005",
+      "name": "Manual input invalid (too high)",
+      "actions": [
+        {"type": "set_quantity", "item_id": 1, "value": 100}
+      ],
+      "expected_subtotal": 29.99,
+      "expected_total": 32.39,
+      "should_reject": true
+    },
+    {
+      "id": "tc_006",
+      "name": "Manual input invalid (negative)",
+      "actions": [
+        {"type": "set_quantity", "item_id": 1, "value": -5}
+      ],
+      "expected_subtotal": 29.99,
+      "expected_total": 32.39,
+      "should_reject": true
+    },
+    {
+      "id": "tc_007",
+      "name": "Complex scenario",
+      "actions": [
+        {"type": "increment", "item_id": 1},
+        {"type": "set_quantity", "item_id": 2, "value": 3},
+        {"type": "decrement", "item_id": 3}
+      ],
+      "expected_subtotal": 319.95,
+      "expected_total": 345.55
+    }
+  ],
+  "initial_cart": [
+    {"id": 1, "name": "Wireless Mouse", "price": 29.99, "quantity": 1},
+    {"id": 2, "name": "Mechanical Keyboard", "price": 89.99, "quantity": 1},
+    {"id": 3, "name": "USB-C Cable", "price": 12.99, "quantity": 2}
+  ]
+}
+

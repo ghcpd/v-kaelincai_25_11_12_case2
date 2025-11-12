@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project A - Pre-Improvement Cart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .cart-item {
+            transition: opacity 0.2s;
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen py-8">
+    <div class="max-w-4xl mx-auto px-4">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">Shopping Cart - Project A</h1>
+        <p class="text-gray-600 mb-6">Pre-Improvement: Totals update only after page refresh</p>
+        
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div id="cart-items" class="space-y-4 mb-6">
+                <!-- Cart items will be loaded here -->
+            </div>
+            
+            <div class="border-t pt-4 mt-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-lg font-semibold">Subtotal:</span>
+                    <span id="subtotal" class="text-lg font-semibold">$0.00</span>
+                </div>
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-lg font-semibold">Total:</span>
+                    <span id="total" class="text-xl font-bold text-blue-600">$0.00</span>
+                </div>
+                <button onclick="refreshTotals()" class="btn-primary w-full">
+                    Refresh Totals
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cartItems = [
+            { id: 1, name: "Wireless Mouse", price: 29.99, quantity: 1 },
+            { id: 2, name: "Mechanical Keyboard", price: 89.99, quantity: 1 },
+            { id: 3, name: "USB-C Cable", price: 12.99, quantity: 2 }
+        ];
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            container.innerHTML = cartItems.map(item => `
+                <div class="cart-item flex items-center justify-between p-4 border rounded-lg">
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-gray-800">${item.name}</h3>
+                        <p class="text-gray-600">$${item.price.toFixed(2)} each</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="decrement(${item.id})" class="btn-secondary w-8 h-8">-</button>
+                        <input type="number" 
+                               id="qty-${item.id}" 
+                               value="${item.quantity}" 
+                               min="1" 
+                               max="99"
+                               class="w-16 text-center border rounded px-2"
+                               onchange="updateQuantity(${item.id}, this.value)">
+                        <button onclick="increment(${item.id})" class="btn-secondary w-8 h-8">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function increment(id) {
+            const item = cartItems.find(i => i.id === id);
+            if (item && item.quantity < 99) {
+                item.quantity++;
+                document.getElementById(`qty-${id}`).value = item.quantity;
+            }
+        }
+
+        function decrement(id) {
+            const item = cartItems.find(i => i.id === id);
+            if (item && item.quantity > 1) {
+                item.quantity--;
+                document.getElementById(`qty-${id}`).value = item.quantity;
+            }
+        }
+
+        function updateQuantity(id, value) {
+            const item = cartItems.find(i => i.id === id);
+            if (item) {
+                const qty = parseInt(value);
+                if (qty >= 1 && qty <= 99) {
+                    item.quantity = qty;
+                } else {
+                    document.getElementById(`qty-${id}`).value = item.quantity;
+                    alert('Quantity must be between 1 and 99');
+                }
+            }
+        }
+
+        async function refreshTotals() {
+            // Simulate server call - totals only update after refresh
+            const response = await fetch('/api/calculate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cartItems })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                document.getElementById('subtotal').textContent = `$${data.subtotal.toFixed(2)}`;
+                document.getElementById('total').textContent = `$${data.total.toFixed(2)}`;
+            }
+        }
+
+        // Initialize cart on load
+        renderCart();
+        refreshTotals();
+    </script>
+</body>
+</html>
+
