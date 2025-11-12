@@ -1,0 +1,7 @@
+body { font-family: Arial, sans-serif; margin: 20px; }
+.item { margin-bottom: 15px; }
+.subtotal { font-weight: bold; margin-left: 10px; }
+.error { color: red; margin-left: 10px; }
+button { margin-left: 5px; }
+#toast { position: fixed; right: 20px; bottom: 20px; background: #ff884d; padding: 8px; border-radius: 4px; color: white; }
+.hidden { display: none; }

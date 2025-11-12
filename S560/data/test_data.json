@@ -1,0 +1,69 @@
+[
+  {
+    "id": "case_01_incr_decr",
+    "title": "Normal increment and decrement via buttons",
+    "initial_cart": {
+      "items": [{"item_id":"SKU001","name":"Widget","unit_price":9.99,"quantity":2}],
+      "cart_total": 19.98
+    },
+    "action_sequence": [
+      {"action":"click","target":"qty_incr","item_id":"SKU001","times":1},
+      {"action":"click","target":"qty_decr","item_id":"SKU001","times":1}
+    ],
+    "expected_ui": {"item_subtotal":19.98,"cart_total":19.98,"inline_error":null},
+    "expected_server_sync": {"success":true},
+    "comment":"Client-side immediate updates not required in pre-improvement; after refresh totals should match server"
+  },
+  {
+    "id": "case_02_manual_valid",
+    "title": "Manual typing a valid number",
+    "initial_cart": {
+      "items": [{"item_id":"SKU002","name":"Gadget","unit_price":3.33,"quantity":1}],
+      "cart_total": 3.33
+    },
+    "action_sequence": [
+      {"action":"type","target":"qty_input","item_id":"SKU002","value":5}
+    ],
+    "expected_ui": {"item_subtotal":16.65,"cart_total":16.65,"inline_error":null},
+    "expected_server_sync": {"success":true}
+  },
+  {
+    "id": "case_03_invalid_zero",
+    "title": "Invalid user input: zero quantity",
+    "initial_cart": {
+      "items": [{"item_id":"SKU003","name":"Doodad","unit_price":15.00,"quantity":2}],
+      "cart_total": 30.00
+    },
+    "action_sequence": [
+      {"action":"type","target":"qty_input","item_id":"SKU003","value":0}
+    ],
+    "expected_ui": {"item_subtotal":30.00,"cart_total":30.00,"inline_error":"Quantity must be 1–99"},
+    "expected_server_sync": {"success":false}
+  },
+  {
+    "id": "case_04_large_number",
+    "title": "Large quantity stress (10,000) validated and blocked",
+    "initial_cart": {
+      "items": [{"item_id":"SKU004","name":"BulkItem","unit_price":0.75,"quantity":1}],
+      "cart_total": 0.75
+    },
+    "action_sequence": [
+      {"action":"type","target":"qty_input","item_id":"SKU004","value":10000}
+    ],
+    "expected_ui": {"item_subtotal":0.75,"cart_total":0.75,"inline_error":"Quantity must be 1–99"},
+    "expected_server_sync": {"success":false}
+  },
+  {
+    "id": "case_05_network_failure",
+    "title": "Network sync failure: optimistic update then rollback",
+    "initial_cart": {
+      "items": [{"item_id":"SKU005","name":"Fragile","unit_price":49.99,"quantity":1}],
+      "cart_total": 49.99
+    },
+    "action_sequence": [
+      {"action":"type","target":"qty_input","item_id":"SKU005","value":2}
+    ],
+    "expected_ui": {"item_subtotal":49.99,"cart_total":49.99,"inline_error":"Server failed to update quantity. Rolled back to 1"},
+    "expected_server_sync": {"success":false,"error":"simulated-network-failure"}
+  }
+]

@@ -1,0 +1,1 @@
+Log file for Project B post-improvement server and view logs.
