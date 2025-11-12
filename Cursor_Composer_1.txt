@@ -1,0 +1,244 @@
+Role
+You are a software engineer responsible for implementing and testing the capabilities of AI models on the UI/UX improvement subtype within the Feature & improvement category.
+Your task is to provide two separate, complete Python projects (before / after) that implement and validate a shopping-cart UX improvement: when the user changes an item quantity the item subtotal and cart total update immediately (no page refresh), invalid quantities show clear inline errors, and visual proof (screenshots) is produced. Each project must be runnable, include automated tests, a reproducible environment, and one-command test execution. All artifacts must be saved locally.
+________________________________________
+Title
+Evaluation of Prime, Secondary, Haiku and gpt-5-mini on Feature & improvement — UI/UX improvement (real-time cart pricing)
+________________________________________
+Description
+This experiment evaluates AI models’ ability to design, implement and verify a UI/UX improvement that makes shopping-cart pricing reactive and user-friendly. The canonical scenario: the cart page currently requires a full page refresh to reflect changes in item quantity. The improvement must provide immediate client-side updates to item subtotal and cart total when the user increments/decrements or types a quantity, validate inputs with clear inline messages (e.g., “Quantity must be 1–99”), and gracefully handle backend failures (optimistic update with rollback or informative error). The experiment must produce automated functional and end-to-end tests and visual evidence (before/after screenshots) showing the immediate UI updates and error states.
+Key evaluation criteria
+• Correct reproduction of broken behavior in Project A and correct remediation in Project B.
+• Immediate, correct recalculation of item subtotal and cart total on quantity change (clicks and manual input).
+• Clear inline validation and error messaging for invalid quantities.
+• Robustness under edge cases: zero/negative inputs, very large numbers, non-numeric input, concurrent updates, network error during server sync.
+• Automated E2E tests validating behavior across interactions, plus unit tests for price calculation logic.
+• Visual artifacts (screenshots) before and after improvement demonstrating functionality and error states.
+• Reproducible environment and one-command test scripts producing logs, machine-readable results, and a comparison report.
+________________________________________
+Requirements for the AI Model Output
+1.	Test Scenario & Description
+o	Describe the UI/UX scenario and ability under test: immediate client-side recalculation of item subtotal and cart total when users change quantities via +/− buttons or manual input, with server synchronization and error handling.
+o	Specify expected input/output formats for tests (JSON): for example, test action: {"action":"change_quantity","item_id":"SKU123","new_quantity":3}; expected UI state: {"item_subtotal":29.97,"cart_total":129.85,"inline_error":null}.
+o	Define acceptance criteria: UI updates within a short interactive latency (e.g., <100ms on client), displayed totals match server-canonical totals after sync, invalid input produces clear inline error and prevents invalid submission.
+2.	Test Data Generation
+o	Produce at least 5 structured test cases saved in test_data.json covering:
+• Normal increment/decrement (click +/−): quantity within [1,99].
+• Manual input valid number (e.g., 5) — immediate update.
+• Invalid input: zero, negative, non-numeric, >max — show inline error and block.
+• Large quantity stress (e.g., 10,000) — validation and graceful handling.
+• Network sync failure: optimistic UI update then rollback with error toast/log when server rejects.
+o	For each case include: test id, initial cart state, user action sequence, expected UI values, expected server sync behavior, and pass/fail rule.
+3.	Reproducible Environment
+o	Provide requirements.txt, setup.sh, or Dockerfile to create a consistent environment (Flask/FastAPI mock backend, static frontend, Playwright or Selenium for E2E).
+o	Include instructions to launch Project A and Project B demo servers, how to configure server-sync latency/failure modes, and where artifacts will be saved.
+o	Document any platform constraints (headless browser differences) and how to emulate mobile/desktop viewports if relevant.
+4.	Test Code
+o	Generate executable Python test code that:
+a. Launches the demo server and the test runner.
+b. Uses Playwright or Selenium to simulate user interactions: click +/−, manual typing, blur/focus, and attempts to submit cart.
+c. Captures DOM state (displayed item subtotal and cart total), console logs, and network calls.
+d. Compares captured outputs against expected results from test_data.json.
+e. Reports pass/fail per test, aggregates metrics (success rate, update latency), and writes results_pre.json / results_post.json.
+o	Include unit tests for price calculation and validation logic (pytest).
+5.	Execution Scripts
+o	Provide run_tests.sh inside each project to: create venv (or use Docker), start the demo server, run the full test suite (unit + E2E), collect screenshots/logs/results, and stop services.
+o	Provide a top-level run_all.sh that executes Project A then Project B tests, aggregates results_pre.json and results_post.json, and generates compare_report.md. One command must run the whole workflow.
+6.	Expected Output (including visual artifacts)
+o	For each test case produce:
+• results_pre.json / results_post.json — structured assertions, measured update latency, pass/fail.
+• Logs: log_pre.txt / log_post.txt capturing network calls and any errors.
+• Screenshots:
+– screenshot_pre_<testid>.png — baseline showing stale totals before improvement or after action if baseline requires refresh.
+– screenshot_post_<testid>.png — after improvement showing immediate subtotal and cart total updates or inline error state.
+– Optional screenshot_<testid>_annotated.png highlighting changed elements.
+o	compare_report.md must include embedded thumbnails (or links) to before/after screenshots for each test, a per-test table of assertions and deltas (update latency, totals difference), and an executive summary (pass rates, regressions, recommendations).
+7.	Documentation / Explanation
+o	Provide README.md describing how to set up environment, run each project, run run_all.sh, where artifacts are saved, and how to interpret compare_report.md.
+o	For each test case explain what it verifies and why it matters (usability, correctness, error handling).
+o	Highlight pitfalls and common failure points: floating point rounding for currency, race conditions when multiple simultaneous quantity edits occur, optimistic UI update rollback UX, i18n/currency formatting, and accessibility (screen reader announcements for updated totals).
+o	State limitations of automated tests (headless vs real browser differences, timing variability) and recommend final manual checks on real devices and monitoring after rollout.
+________________________________________
+Deliverables (All must be saved as local files and organized into two project folders plus shared artifacts)
+Project A – Pre-Improvement (Stale/Refresh-Required Cart) — folder name: Project_A_PreImprove_Cart
+• src/ — baseline demo app (static frontend index.html, cart.js showing stale totals until refresh, minimal backend server_pre.py returning server totals).
+• server/ — backend mock and configuration to simulate success/failure on sync (or delay).
+• data/ — test_data.json (≥5 test vectors) and sample cart fixtures.
+• tests/ — automated tests for baseline (test_pre_cart.py) including E2E flows.
+• screenshots/ — screenshot_pre_<testid>.png.
+• logs/ — log_pre.txt.
+• results/ — results_pre.json.
+• requirements.txt, setup.sh, run_tests.sh.
+Project B – Post-Improvement (Reactive Cart Updates) — folder name: Project_B_PostImprove_Cart
+• src/ — improved frontend (index.html, cart.reactive.js, styles.css) implementing immediate subtotal and total recalculation, inline validation, and server-sync with optimistic update + rollback; backend server_post.py supporting validation and simulated failures.
+• server/ — backend mock with toggles for latency/failure to test rollback.
+• data/ — same test_data.json and expected_post.json.
+• tests/ — tests for improved behavior (test_post_cart.py) including E2E and unit tests for calculation/validation.
+• screenshots/ — screenshot_post_<testid>.png and optional annotated images.
+• logs/ — log_post.txt.
+• results/ — results_post.json.
+• requirements.txt, setup.sh, run_tests.sh.
+Shared Artifacts (repo root)
+• test_data.json — canonical set of ≥5 structured test cases (normal, invalid input, large numbers, concurrent edits, network failure).
+• compare_report.md — comparison report embedding before/after thumbnails, per-test assertion diffs (subtotals, totals, update latency, error states), pass/fail summary, and recommendations.
+• run_all.sh — master script that runs Project A then Project B tests, aggregates results, copies screenshots into results/, and generates compare_report.md.
+• results/ — aggregated structured results and selected screenshots.
+• README.md — instructions: how to run run_all.sh, run projects individually, where to find artifacts, and recommendations for production rollout (telemetry, monitoring for reverted optimistic updates).
+________________________________________
+Goal
+Deliver two fully reproducible project folders demonstrating the cart UX improvement (stale totals → real-time subtotal & total updates, inline validation, optimistic sync/rollback). Provide automated E2E and unit tests, measurable latency and correctness metrics, before/after screenshots proving the improvement, logs, and a final compare_report.md that quantifies UX gains, documents regressions if any, and recommends rollout steps (A/B test, monitoring, accessibility checks).
+
+
+Creating the initial todo list and starting implementation. Tracking start time.
+
+
+[2 tools called]
+
+
+Creating the project structure and shared artifacts:
+
+
+[2 tools called]
+
+
+Creating Project A (Pre-Improvement):
+
+
+[8 tools called]
+
+
+Updating the server to serve static files, then creating Project B:
+
+
+[3 tools called]
+
+
+Creating Project B (Post-Improvement) with reactive cart:
+
+
+[7 tools called]
+
+
+Creating the test file for Project B and the comparison report generator:
+
+
+[1 tool called]
+
+
+Fixing the test file and creating the remaining scripts:
+
+
+[4 tools called]
+
+
+Fixing test file URLs and ensuring everything works:
+
+
+[3 tools called]
+
+
+Adding Windows batch files and verifying the structure:
+
+
+[4 tools called]
+
+
+Verifying key files and fixing a few issues:
+
+
+[3 tools called]
+
+
+Adding a .gitignore and verifying everything is complete:
+
+
+[4 tools called]
+
+
+Creating a summary document and verifying the project structure:
+
+
+[3 tools called]
+
+
+## Project summary
+
+Two complete Python projects demonstrating a shopping cart UX improvement evaluation.
+
+### Timing information
+- Start time: 2025-11-12 13:39:55
+- End time: 2025-11-12 13:42:26
+- Duration: 2 minutes 31 seconds
+
+### Deliverables
+
+#### Project A - Pre-Improvement Cart (`Project_A_PreImprove_Cart/`)
+- Baseline cart requiring manual refresh to update totals
+- Frontend: HTML + vanilla JavaScript
+- Backend: Flask server (port 5000)
+- E2E tests with Playwright
+- Setup and test scripts (Bash + Windows batch)
+
+#### Project B - Post-Improvement Cart (`Project_B_PostImprove_Cart/`)
+- Reactive cart with immediate updates
+- Real-time subtotal/total recalculation (<100ms)
+- Inline validation with error messages
+- Optimistic updates with rollback on failure
+- Frontend: HTML + reactive JavaScript + CSS
+- Backend: Flask server (port 5001) with failure simulation
+- E2E + unit tests
+
+#### Shared artifacts
+- `test_data.json` - 10 test cases covering normal, invalid inputs, network failures, etc.
+- `run_all.sh` / `run_all.bat` - Master script to run both projects
+- `generate_compare_report.py` - Generates comparison report with screenshots
+- `README.md` - Documentation
+- `.gitignore` - Git ignore rules
+
+### Test cases (10 total)
+1. Normal increment/decrement
+2. Manual input validation
+3. Invalid inputs (zero, negative, non-numeric, >max)
+4. Large quantity stress test
+5. Network failure with rollback
+6. Multiple items cart calculation
+
+### Features
+
+**Project A (Baseline):**
+- Requires "Update Cart" button click
+- No immediate UI feedback
+- Server-side calculation only
+
+**Project B (Improved):**
+- Immediate UI updates (<100ms)
+- Inline validation
+- Optimistic updates
+- Error handling with rollback
+- Visual feedback
+
+### Quick start
+
+**One-command execution:**
+```bash
+bash run_all.sh    # Linux/Mac
+run_all.bat        # Windows
+```
+
+**Individual projects:**
+```bash
+cd Project_A_PreImprove_Cart
+bash setup.sh && bash run_tests.sh
+
+cd Project_B_PostImprove_Cart  
+bash setup.sh && bash run_tests.sh
+```
+
+### Output artifacts
+After running tests, check `results/`:
+- `results_pre.json` / `results_post.json` - Test results
+- `compare_report.md` - Comparison report with screenshots
+- `screenshot_pre_*.png` / `screenshot_post_*.png` - Visual evidence
+- Logs and detailed metrics
+
+All files are saved locally and organized as specified. The projects are runnable, include automated tests, and produce visual proof of the UX improvement.
