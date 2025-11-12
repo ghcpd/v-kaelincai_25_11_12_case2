@@ -1,0 +1,57 @@
+[
+  {
+    "id": "tc1",
+    "description": "Normal increment via + button",
+    "initial_cart": {
+      "items": [{"id":"SKU1","name":"Widget","price":9.99,"quantity":2}],
+      "cart_total": 19.98
+    },
+    "actions": [
+      {"action":"click_plus","item_id":"SKU1","times":1}
+    ],
+    "expected_ui": {"item_subtotal":29.97,"cart_total":29.97},
+    "expected_server": {"sync":true,"final_quantity":3},
+    "pass_rule": "UI updated immediately to reflect new subtotal/total, server sync succeeds and values match server canonical totals"
+  },
+  {
+    "id": "tc2",
+    "description": "Manual input valid number",
+    "initial_cart": {"items":[{"id":"SKU1","name":"Widget","price":9.99,"quantity":1}],"cart_total":9.99},
+    "actions": [{"action":"manual_input","item_id":"SKU1","value":5}],
+    "expected_ui": {"item_subtotal":49.95,"cart_total":49.95},
+    "expected_server": {"sync":true,"final_quantity":5},
+    "pass_rule": "Immediate UI recalc and server sync; totals match"
+  },
+  {
+    "id": "tc3",
+    "description": "Invalid inputs: zero, negative, non-numeric, >max",
+    "initial_cart": {"items":[{"id":"SKU2","name":"Gadget","price":15.0,"quantity":2}],"cart_total":30.0},
+    "actions": [
+      {"action":"manual_input","item_id":"SKU2","value":0},
+      {"action":"manual_input","item_id":"SKU2","value":-1},
+      {"action":"manual_input","item_id":"SKU2","value":"abc"},
+      {"action":"manual_input","item_id":"SKU2","value":1000}
+    ],
+    "expected_ui": {"item_subtotal":null,"cart_total":30.0,"inline_error":"Quantity must be 1–99"},
+    "expected_server": {"sync":false,"error":true},
+    "pass_rule": "Each invalid input shows inline validation message, prevents server sync, and UI prevents submit"
+  },
+  {
+    "id": "tc4",
+    "description": "Large quantity stress — validation and graceful handling",
+    "initial_cart": {"items":[{"id":"SKU3","name":"Doohickey","price":1.0,"quantity":1}],"cart_total":1.0},
+    "actions": [{"action":"manual_input","item_id":"SKU3","value":10000}],
+    "expected_ui": {"item_subtotal":null,"cart_total":1.0,"inline_error":"Quantity must be 1–99"},
+    "expected_server": {"sync":false,"error":true},
+    "pass_rule": "Large quantity gets validation error; no server sync and error displayed."
+  },
+  {
+    "id": "tc5",
+    "description": "Network sync failure: optimistic update then rollback",
+    "initial_cart": {"items":[{"id":"SKU1","name":"Widget","price":9.99,"quantity":1}],"cart_total":9.99},
+    "actions": [{"action":"manual_input","item_id":"SKU1","value":4}],
+    "expected_ui": {"item_subtotal":39.96,"cart_total":39.96,"inline_error":null},
+    "expected_server": {"sync":true,"final_quantity":1,"server_error":true},
+    "pass_rule": "UI optimistically updates; on server failure, UI rollbacks to previous quantity and shows error toast"
+  }
+]

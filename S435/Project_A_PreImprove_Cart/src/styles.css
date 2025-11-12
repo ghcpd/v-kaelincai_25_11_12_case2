@@ -1,0 +1,9 @@
+body { font-family: Arial, sans-serif; margin: 20px; }
+.item { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+.name { width:150px; }
+.price { width:60px; }
+.qty { width:60px; }
+.subtotal { width:100px; }
+.total { margin-top:20px; font-weight:bold; }
+.error { color: red; font-size: 0.9em; }
+.toast { background: #fdd; padding: 8px; border: 1px solid #f99; }
