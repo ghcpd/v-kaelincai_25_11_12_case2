@@ -1,0 +1,253 @@
+{
+  "test_cases": [
+    {
+      "test_id": "TC001",
+      "description": "Normal increment via + button",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 2}
+        ]
+      },
+      "user_actions": [
+        {"action": "click_increment", "item_id": "SKU123"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": 29.97,
+        "cart_total": 29.97,
+        "quantity": 3,
+        "inline_error": null,
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": true,
+        "sync_success": true,
+        "server_total": 29.97
+      },
+      "pass_fail_rule": "UI updates immediately (<100ms), subtotal and total match expected, no errors"
+    },
+    {
+      "test_id": "TC002",
+      "description": "Normal decrement via - button",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 3}
+        ]
+      },
+      "user_actions": [
+        {"action": "click_decrement", "item_id": "SKU123"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": 19.98,
+        "cart_total": 19.98,
+        "quantity": 2,
+        "inline_error": null,
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": true,
+        "sync_success": true,
+        "server_total": 19.98
+      },
+      "pass_fail_rule": "UI updates immediately, subtotal and total decrease correctly"
+    },
+    {
+      "test_id": "TC003",
+      "description": "Manual input valid number",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 2}
+        ]
+      },
+      "user_actions": [
+        {"action": "type_quantity", "item_id": "SKU123", "value": "5"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": 49.95,
+        "cart_total": 49.95,
+        "quantity": 5,
+        "inline_error": null,
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": true,
+        "sync_success": true,
+        "server_total": 49.95
+      },
+      "pass_fail_rule": "UI updates immediately on input, totals recalculate correctly"
+    },
+    {
+      "test_id": "TC004",
+      "description": "Invalid input: zero quantity",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 2}
+        ]
+      },
+      "user_actions": [
+        {"action": "type_quantity", "item_id": "SKU123", "value": "0"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": null,
+        "cart_total": null,
+        "quantity": 0,
+        "inline_error": "Quantity must be between 1 and 99",
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": false,
+        "sync_success": false
+      },
+      "pass_fail_rule": "Inline error appears immediately, submission blocked, no server sync"
+    },
+    {
+      "test_id": "TC005",
+      "description": "Invalid input: negative number",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 2}
+        ]
+      },
+      "user_actions": [
+        {"action": "type_quantity", "item_id": "SKU123", "value": "-5"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": null,
+        "cart_total": null,
+        "quantity": -5,
+        "inline_error": "Quantity must be between 1 and 99",
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": false,
+        "sync_success": false
+      },
+      "pass_fail_rule": "Inline error appears, negative input rejected"
+    },
+    {
+      "test_id": "TC006",
+      "description": "Invalid input: non-numeric",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 2}
+        ]
+      },
+      "user_actions": [
+        {"action": "type_quantity", "item_id": "SKU123", "value": "abc"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": null,
+        "cart_total": null,
+        "quantity": "abc",
+        "inline_error": "Quantity must be a number",
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": false,
+        "sync_success": false
+      },
+      "pass_fail_rule": "Non-numeric input shows appropriate error message"
+    },
+    {
+      "test_id": "TC007",
+      "description": "Invalid input: exceeds maximum (100)",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 2}
+        ]
+      },
+      "user_actions": [
+        {"action": "type_quantity", "item_id": "SKU123", "value": "100"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": null,
+        "cart_total": null,
+        "quantity": 100,
+        "inline_error": "Quantity must be between 1 and 99",
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": false,
+        "sync_success": false
+      },
+      "pass_fail_rule": "Maximum exceeded shows error, submission blocked"
+    },
+    {
+      "test_id": "TC008",
+      "description": "Large quantity stress test (10,000)",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 2}
+        ]
+      },
+      "user_actions": [
+        {"action": "type_quantity", "item_id": "SKU123", "value": "10000"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": null,
+        "cart_total": null,
+        "quantity": 10000,
+        "inline_error": "Quantity must be between 1 and 99",
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": false,
+        "sync_success": false
+      },
+      "pass_fail_rule": "Large numbers are validated and rejected gracefully"
+    },
+    {
+      "test_id": "TC009",
+      "description": "Network sync failure with optimistic update rollback",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 2}
+        ]
+      },
+      "user_actions": [
+        {"action": "click_increment", "item_id": "SKU123"},
+        {"action": "simulate_network_failure", "item_id": "SKU123"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": 29.97,
+        "cart_total": 29.97,
+        "quantity": 3,
+        "inline_error": null,
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": true,
+        "sync_success": false,
+        "error_message": "Failed to update cart. Please try again.",
+        "rollback_expected": true
+      },
+      "pass_fail_rule": "Optimistic update shows immediately, then rolls back with error message on server failure"
+    },
+    {
+      "test_id": "TC010",
+      "description": "Multiple items cart total calculation",
+      "initial_cart_state": {
+        "items": [
+          {"item_id": "SKU123", "name": "Widget A", "price": 9.99, "quantity": 2},
+          {"item_id": "SKU456", "name": "Widget B", "price": 14.99, "quantity": 1}
+        ]
+      },
+      "user_actions": [
+        {"action": "click_increment", "item_id": "SKU123"}
+      ],
+      "expected_ui_state": {
+        "item_subtotal": 29.97,
+        "cart_total": 44.96,
+        "quantity": 3,
+        "inline_error": null,
+        "update_latency_ms": "<100"
+      },
+      "expected_server_sync": {
+        "should_sync": true,
+        "sync_success": true,
+        "server_total": 44.96
+      },
+      "pass_fail_rule": "Cart total includes all items, updates immediately"
+    }
+  ]
+}
+
