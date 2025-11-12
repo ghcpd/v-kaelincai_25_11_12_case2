@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project B - Reactive Cart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="p-6 bg-gray-50">
+  <div class="max-w-3xl mx-auto bg-white p-6 rounded shadow">
+    <h2 class="text-xl font-semibold mb-4">Project B — Post-Improvement (Reactive Cart)</h2>
+    <p class="text-sm text-gray-600 mb-4">This cart keeps totals updated immediately when quantities change, with inline validation and optimistic UI.
+      The backend at <code>http://localhost:5000/api/cart</code> simulates delay and possible failures for rollback tests.</p>
+
+    <div id="cart" class="space-y-4">
+      <div class="flex items-center justify-between p-3 bg-gray-100 rounded transition-all duration-200 ease-in-out" id="row-1">
+        <div>
+          <div class="font-medium">Widget A</div>
+          <div class="text-sm text-gray-600">$10.00</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="dec-1" class="px-2 py-1 bg-gray-300 rounded">−</button>
+          <input id="qty-1" class="w-16 text-center border rounded px-2 py-1" type="number" value="1" min="1" max="99" />
+          <button id="inc-1" class="px-2 py-1 bg-gray-300 rounded">+</button>
+        </div>
+        <div class="text-right">
+          <div class="text-sm">Subtotal</div>
+          <div id="subtotal-1" class="font-medium">$10.00</div>
+          <div id="err-1" class="text-sm text-red-600 hidden">Invalid quantity</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-3 bg-gray-100 rounded transition-all duration-200 ease-in-out" id="row-2">
+        <div>
+          <div class="font-medium">Widget B</div>
+          <div class="text-sm text-gray-600">$25.00</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="dec-2" class="px-2 py-1 bg-gray-300 rounded">−</button>
+          <input id="qty-2" class="w-16 text-center border rounded px-2 py-1" type="number" value="1" min="1" max="99" />
+          <button id="inc-2" class="px-2 py-1 bg-gray-300 rounded">+</button>
+        </div>
+        <div class="text-right">
+          <div class="text-sm">Subtotal</div>
+          <div id="subtotal-2" class="font-medium">$25.00</div>
+          <div id="err-2" class="text-sm text-red-600 hidden">Invalid quantity</div>
+        </div>
+      </div>
+
+      <div class="text-right">
+        <div class="text-sm text-gray-600">Total:</div>
+        <div id="total" class="text-2xl font-semibold">$35.00</div>
+      </div>
+
+      <div class="flex gap-2 justify-between items-center">
+        <button id="simulate-delay" class="px-3 py-2 bg-yellow-400 rounded">Simulate Delay 1000ms</button>
+        <button id="simulate-fail" class="px-3 py-2 bg-red-500 text-white rounded">Simulate Fail (20%)</button>
+        <button id="simulate-fail-100" class="px-3 py-2 bg-red-800 text-white rounded">Simulate Fail 100%</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Reactive cart: instant updates, optimistic UI, inline validation and rollback on failure.
+    const prices = [10.00, 25.00];
+    let lastKnown = [1,1];
+    let currentConfig = { delay:0, fail_rate:0.0 };
+
+    function format(n) { return `$${n.toFixed(2)}`; }
+
+    function calcAndShowLocal() {
+      // compute local subtotals and totals and update the DOM - optimistic update
+      const q1 = Number(document.getElementById('qty-1').value || 0);
+      const q2 = Number(document.getElementById('qty-2').value || 0);
+      const s1 = prices[0] * q1;
+      const s2 = prices[1] * q2;
+      const total = s1 + s2;
+      document.getElementById('subtotal-1').textContent = format(s1);
+      document.getElementById('subtotal-2').textContent = format(s2);
+      document.getElementById('total').textContent = format(total);
+    }
+
+    function validate(qElem, errElem) {
+      const q = Number(qElem.value);
+      if (!Number.isInteger(q) || q < 1 || q > 99) {
+        errElem.classList.remove('hidden');
+        return false;
+      }
+      errElem.classList.add('hidden');
+      return true;
+    }
+
+    function sendToServer() {
+      // read values and send to server with optional delay/failure simulation
+      const q1 = Number(document.getElementById('qty-1').value || 0);
+      const q2 = Number(document.getElementById('qty-2').value || 0);
+      const payload = { items: [{id:1, qty:q1}, {id:2, qty:q2}], delay_ms: currentConfig.delay, fail_rate: currentConfig.fail_rate };
+      const prev = [...lastKnown];
+
+      fetch('http://localhost:5000/api/cart', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+        .then(async r => {
+          if (!r.ok) throw new Error(`Server error ${r.status}`);
+          const data = await r.json();
+          // server confirmed; update last known
+          lastKnown = [data.items[0].qty, data.items[1].qty];
+        }).catch(err => {
+          // rollback optimistic UI
+          console.error('Server error for update', err);
+          document.getElementById('qty-1').value = prev[0];
+          document.getElementById('qty-2').value = prev[1];
+          calcAndShowLocal();
+          // show a brief visual error
+          flashError();
+        });
+    }
+
+    function flashError() {
+      const el = document.createElement('div');
+      el.textContent = 'Sync failure — changes reverted';
+      el.className = 'fixed top-6 right-6 bg-red-500 text-white px-4 py-2 rounded shadow';
+      document.body.appendChild(el);
+      setTimeout(()=> el.remove(), 2500);
+    }
+
+    function wireUp() {
+      const inc1 = document.getElementById('inc-1');
+      const dec1 = document.getElementById('dec-1');
+      const q1 = document.getElementById('qty-1');
+      const err1 = document.getElementById('err-1');
+      const inc2 = document.getElementById('inc-2');
+      const dec2 = document.getElementById('dec-2');
+      const q2 = document.getElementById('qty-2');
+      const err2 = document.getElementById('err-2');
+
+      [inc1, dec1, inc2, dec2].forEach(b => b.addEventListener('click', () => setTimeout(() => { // small timeout to allow input value to be updated
+        if (!validate(q1, err1) || !validate(q2, err2)) return; // invalid, don't continue
+        calcAndShowLocal();
+        sendToServer();
+      }, 50)));
+
+      [q1, q2].forEach((qElem, idx) => {
+        qElem.addEventListener('input', () => {
+          const errElem = idx === 0 ? err1 : err2;
+          if (!validate(qElem, errElem)) return;
+          calcAndShowLocal();
+          sendToServer();
+        });
+      });
+
+      document.getElementById('simulate-delay').addEventListener('click', () => {
+        currentConfig.delay = 1000; // ms
+        currentConfig.fail_rate = 0.0;
+        flashMessage('Simulating server delay 1000ms for following updates');
+        setTimeout(()=> currentConfig.delay = 0, 5000);
+      });
+
+      document.getElementById('simulate-fail').addEventListener('click', () => {
+        currentConfig.delay = 500;
+        currentConfig.fail_rate = 0.2;
+        flashMessage('Simulating 20% failure rate for following updates');
+        setTimeout(()=> { currentConfig.delay = 0; currentConfig.fail_rate = 0.0 }, 5000);
+      });
+
+      document.getElementById('simulate-fail-100').addEventListener('click', () => {
+        currentConfig.delay = 100;
+        currentConfig.fail_rate = 1.0; // always fail for next few updates
+        flashMessage('Simulating 100% failure for next updates');
+        setTimeout(()=> { currentConfig.delay = 0; currentConfig.fail_rate = 0.0 }, 4500);
+      });
+    }
+
+    function flashMessage(msg) {
+      const el = document.createElement('div');
+      el.textContent = msg;
+      el.className = 'fixed top-6 right-6 bg-yellow-500 text-white px-4 py-2 rounded shadow';
+      document.body.appendChild(el);
+      setTimeout(()=> el.remove(), 2500);
+    }
+
+    // initialize
+    calcAndShowLocal();
+    lastKnown = [1, 1];
+    wireUp();
+  </script>
+</body>
+</html>
