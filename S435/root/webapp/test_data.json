@@ -1,0 +1,8 @@
+{
+  "cases": [
+    { "name": "base", "items": [{"id":1,"qty":1},{"id":2,"qty":1}] },
+    { "name": "increase1", "items": [{"id":1,"qty":3},{"id":2,"qty":1}] },
+    { "name": "large_qty", "items": [{"id":1,"qty":99},{"id":2,"qty":99}] },
+    { "name": "invalid_zero", "items": [{"id":1,"qty":0},{"id":2,"qty":1}] }
+  ]
+}
