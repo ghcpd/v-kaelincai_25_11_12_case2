@@ -1,0 +1,1 @@
+Write-Host "Running Project A tests"; Push-Location Project_A_PreImprove_Cart; ./run_tests.ps1; Pop-Location; Write-Host "Running Project B tests"; Push-Location Project_B_PostImprove_Cart; ./run_tests.ps1; Pop-Location; python compare_results.py
