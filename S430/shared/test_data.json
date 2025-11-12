@@ -1,0 +1,65 @@
+[
+  {
+    "id": "TC1",
+    "description": "Normal increment via + button",
+    "initial_cart": {
+      "items": [{"id": "SKU1", "name": "Widget", "price": 9.99, "quantity": 1}],
+      "cart_total": 9.99
+    },
+    "action_sequence": [{"action": "click", "target": "SKU1", "type": "+"}],
+    "expected_ui": {"item_subtotal": 19.98, "cart_total": 19.98, "inline_error": null},
+    "server_sync": {"should_succeed": true},
+    "pass_rule": "Item and cart totals update immediately in improved app; baseline requires refresh"
+  },
+  {
+    "id": "TC2",
+    "description": "Manual valid input: set quantity to 5",
+    "initial_cart": {
+      "items": [{"id": "SKU2", "name": "Gadget", "price": 5.0, "quantity": 3}],
+      "cart_total": 15.0
+    },
+    "action_sequence": [{"action": "type", "target": "SKU2", "value": "5"}, {"action": "blur", "target": "SKU2"}],
+    "expected_ui": {"item_subtotal": 25.0, "cart_total": 25.0, "inline_error": null},
+    "server_sync": {"should_succeed": true},
+    "pass_rule": "Updated qty recalculates UI instantly in improved app"
+  },
+  {
+    "id": "TC3",
+    "description": "Invalid input: zero, negative, non-numeric, >max",
+    "initial_cart": {
+      "items": [{"id": "SKU3", "name": "Thing", "price": 2.5, "quantity": 1}],
+      "cart_total": 2.5
+    },
+    "action_sequence": [
+      {"action": "type", "target": "SKU3", "value": "0"},
+      {"action": "blur", "target": "SKU3"}
+    ],
+    "expected_ui": {"item_subtotal": 0.0, "cart_total": 0.0, "inline_error": "Quantity must be 1–99"},
+    "server_sync": {"should_succeed": false},
+    "pass_rule": "Improved app shows inline error and prevents invalid submission"
+  },
+  {
+    "id": "TC4",
+    "description": "Stress large quantity: 10,000",
+    "initial_cart": {
+      "items": [{"id": "SKU4", "name": "Bulk", "price": 1.0, "quantity": 1}],
+      "cart_total": 1.0
+    },
+    "action_sequence": [{"action": "type", "target": "SKU4", "value": "10000"}, {"action": "blur", "target": "SKU4"}],
+    "expected_ui": {"item_subtotal": 10000.0, "cart_total": 10000.0, "inline_error": "Quantity must be 1–99"},
+    "server_sync": {"should_succeed": false},
+    "pass_rule": "Large values are validated and rejected"
+  },
+  {
+    "id": "TC5",
+    "description": "Network Sync Failure with optimistic update rollback",
+    "initial_cart": {
+      "items": [{"id": "SKU5", "name": "Fragile", "price": 20.0, "quantity": 1}],
+      "cart_total": 20.0
+    },
+    "action_sequence": [{"action": "click", "target": "SKU5", "type": "+", "simulate_server_failure": true}],
+    "expected_ui": {"item_subtotal": 40.0, "cart_total": 40.0, "inline_error": null},
+    "expected_server": {"reject_update": true},
+    "pass_rule": "Optimistic update shows new totals then rolls back on server rejection with error toast"
+  }
+]

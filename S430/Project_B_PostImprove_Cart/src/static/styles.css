@@ -1,0 +1,7 @@
+body { font-family: Arial, sans-serif; }
+.cart-item { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+.name { width: 140px; }
+.price { width: 60px; }
+.subtotal { width: 80px; font-weight: bold; }
+.qty { width: 60px; }
+.error { font-size: 0.8em; color: crimson; }
