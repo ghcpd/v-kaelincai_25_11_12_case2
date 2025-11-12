@@ -1,0 +1,357 @@
+{
+  "test_cases": [
+    {
+      "test_id": "TC001_increment_quantity",
+      "description": "Normal increment via +/− buttons: click + button to increase quantity from 1 to 2",
+      "scenario": "Quantity within valid range [1,99]",
+      "initial_cart_state": {
+        "items": [
+          {
+            "item_id": "SKU001",
+            "name": "Widget A",
+            "unit_price": 19.99,
+            "quantity": 1,
+            "subtotal": 19.99
+          }
+        ],
+        "cart_total": 19.99
+      },
+      "user_action_sequence": [
+        {
+          "action": "click_increment",
+          "item_id": "SKU001"
+        }
+      ],
+      "expected_ui_values": {
+        "item_SKU001_subtotal": 39.98,
+        "cart_total": 39.98,
+        "inline_error": null
+      },
+      "expected_server_sync": {
+        "request": {
+          "item_id": "SKU001",
+          "new_quantity": 2
+        },
+        "response_success": {
+          "item_subtotal": 39.98,
+          "cart_total": 39.98,
+          "status": "ok"
+        }
+      },
+      "pass_fail_rule": "UI updates match expected values within 100ms and server sync succeeds",
+      "test_category": "normal_interaction"
+    },
+    {
+      "test_id": "TC002_decrement_quantity",
+      "description": "Normal decrement via −button: click − button to decrease quantity from 3 to 2",
+      "scenario": "Quantity within valid range [1,99]",
+      "initial_cart_state": {
+        "items": [
+          {
+            "item_id": "SKU002",
+            "name": "Widget B",
+            "unit_price": 29.99,
+            "quantity": 3,
+            "subtotal": 89.97
+          }
+        ],
+        "cart_total": 89.97
+      },
+      "user_action_sequence": [
+        {
+          "action": "click_decrement",
+          "item_id": "SKU002"
+        }
+      ],
+      "expected_ui_values": {
+        "item_SKU002_subtotal": 59.98,
+        "cart_total": 59.98,
+        "inline_error": null
+      },
+      "expected_server_sync": {
+        "request": {
+          "item_id": "SKU002",
+          "new_quantity": 2
+        },
+        "response_success": {
+          "item_subtotal": 59.98,
+          "cart_total": 59.98,
+          "status": "ok"
+        }
+      },
+      "pass_fail_rule": "UI updates match expected values and quantity does not go below 1",
+      "test_category": "normal_interaction"
+    },
+    {
+      "test_id": "TC003_manual_input_valid",
+      "description": "Manual input of valid number: user types 5 in quantity field for item with unit_price=12.50",
+      "scenario": "User manually enters a valid quantity within [1,99]",
+      "initial_cart_state": {
+        "items": [
+          {
+            "item_id": "SKU003",
+            "name": "Widget C",
+            "unit_price": 12.50,
+            "quantity": 2,
+            "subtotal": 25.00
+          }
+        ],
+        "cart_total": 25.00
+      },
+      "user_action_sequence": [
+        {
+          "action": "clear_input",
+          "item_id": "SKU003"
+        },
+        {
+          "action": "type_input",
+          "item_id": "SKU003",
+          "value": "5"
+        },
+        {
+          "action": "blur_input",
+          "item_id": "SKU003"
+        }
+      ],
+      "expected_ui_values": {
+        "item_SKU003_subtotal": 62.50,
+        "cart_total": 62.50,
+        "inline_error": null
+      },
+      "expected_server_sync": {
+        "request": {
+          "item_id": "SKU003",
+          "new_quantity": 5
+        },
+        "response_success": {
+          "item_subtotal": 62.50,
+          "cart_total": 62.50,
+          "status": "ok"
+        }
+      },
+      "pass_fail_rule": "UI updates immediately on blur and matches expected subtotal/total; no error shown",
+      "test_category": "manual_input"
+    },
+    {
+      "test_id": "TC004_invalid_input_zero",
+      "description": "Invalid input—zero quantity: user types 0, should show inline error and prevent submission",
+      "scenario": "User enters zero or negative number; validation must reject with clear error message",
+      "initial_cart_state": {
+        "items": [
+          {
+            "item_id": "SKU004",
+            "name": "Widget D",
+            "unit_price": 49.99,
+            "quantity": 1,
+            "subtotal": 49.99
+          }
+        ],
+        "cart_total": 49.99
+      },
+      "user_action_sequence": [
+        {
+          "action": "clear_input",
+          "item_id": "SKU004"
+        },
+        {
+          "action": "type_input",
+          "item_id": "SKU004",
+          "value": "0"
+        },
+        {
+          "action": "blur_input",
+          "item_id": "SKU004"
+        }
+      ],
+      "expected_ui_values": {
+        "item_SKU004_subtotal": 49.99,
+        "cart_total": 49.99,
+        "inline_error": "Quantity must be 1–99"
+      },
+      "expected_server_sync": {
+        "request_sent": false,
+        "reason": "Client-side validation prevents invalid submission"
+      },
+      "pass_fail_rule": "Inline error displayed, quantity does not change, no server sync attempted",
+      "test_category": "invalid_input"
+    },
+    {
+      "test_id": "TC005_invalid_input_negative",
+      "description": "Invalid input—negative quantity: user types -5, should show inline error",
+      "scenario": "User enters negative number; validation must reject with clear error message",
+      "initial_cart_state": {
+        "items": [
+          {
+            "item_id": "SKU005",
+            "name": "Widget E",
+            "unit_price": 15.00,
+            "quantity": 2,
+            "subtotal": 30.00
+          }
+        ],
+        "cart_total": 30.00
+      },
+      "user_action_sequence": [
+        {
+          "action": "clear_input",
+          "item_id": "SKU005"
+        },
+        {
+          "action": "type_input",
+          "item_id": "SKU005",
+          "value": "-5"
+        },
+        {
+          "action": "blur_input",
+          "item_id": "SKU005"
+        }
+      ],
+      "expected_ui_values": {
+        "item_SKU005_subtotal": 30.00,
+        "cart_total": 30.00,
+        "inline_error": "Quantity must be 1–99"
+      },
+      "expected_server_sync": {
+        "request_sent": false,
+        "reason": "Client-side validation prevents invalid submission"
+      },
+      "pass_fail_rule": "Inline error displayed, quantity reverts to previous valid value",
+      "test_category": "invalid_input"
+    },
+    {
+      "test_id": "TC006_invalid_input_nonnumeric",
+      "description": "Invalid input—non-numeric: user types 'abc', should show inline error",
+      "scenario": "User enters non-numeric characters; validation must reject",
+      "initial_cart_state": {
+        "items": [
+          {
+            "item_id": "SKU006",
+            "name": "Widget F",
+            "unit_price": 25.00,
+            "quantity": 1,
+            "subtotal": 25.00
+          }
+        ],
+        "cart_total": 25.00
+      },
+      "user_action_sequence": [
+        {
+          "action": "clear_input",
+          "item_id": "SKU006"
+        },
+        {
+          "action": "type_input",
+          "item_id": "SKU006",
+          "value": "abc"
+        },
+        {
+          "action": "blur_input",
+          "item_id": "SKU006"
+        }
+      ],
+      "expected_ui_values": {
+        "item_SKU006_subtotal": 25.00,
+        "cart_total": 25.00,
+        "inline_error": "Quantity must be a number"
+      },
+      "expected_server_sync": {
+        "request_sent": false,
+        "reason": "Client-side validation prevents submission"
+      },
+      "pass_fail_rule": "Inline error displayed, field reverts to previous value",
+      "test_category": "invalid_input"
+    },
+    {
+      "test_id": "TC007_max_quantity_exceeded",
+      "description": "Input exceeds maximum allowed quantity: user types 150 (max is 99), should show inline error",
+      "scenario": "Large quantity that exceeds system limits",
+      "initial_cart_state": {
+        "items": [
+          {
+            "item_id": "SKU007",
+            "name": "Widget G",
+            "unit_price": 10.00,
+            "quantity": 1,
+            "subtotal": 10.00
+          }
+        ],
+        "cart_total": 10.00
+      },
+      "user_action_sequence": [
+        {
+          "action": "clear_input",
+          "item_id": "SKU007"
+        },
+        {
+          "action": "type_input",
+          "item_id": "SKU007",
+          "value": "150"
+        },
+        {
+          "action": "blur_input",
+          "item_id": "SKU007"
+        }
+      ],
+      "expected_ui_values": {
+        "item_SKU007_subtotal": 10.00,
+        "cart_total": 10.00,
+        "inline_error": "Quantity must be 1–99"
+      },
+      "expected_server_sync": {
+        "request_sent": false,
+        "reason": "Client-side validation prevents submission"
+      },
+      "pass_fail_rule": "Inline error displayed, quantity reverts to 1",
+      "test_category": "invalid_input"
+    },
+    {
+      "test_id": "TC008_network_sync_failure",
+      "description": "Network/server sync failure: quantity UI updates optimistically, then server rejects with error; UI should rollback and display error toast",
+      "scenario": "Simulated server failure (500 or validation error from backend)",
+      "initial_cart_state": {
+        "items": [
+          {
+            "item_id": "SKU008",
+            "name": "Widget H",
+            "unit_price": 35.00,
+            "quantity": 2,
+            "subtotal": 70.00
+          }
+        ],
+        "cart_total": 70.00
+      },
+      "user_action_sequence": [
+        {
+          "action": "click_increment",
+          "item_id": "SKU008"
+        }
+      ],
+      "server_config": {
+        "sync_failure_mode": "server_error",
+        "response_code": 500,
+        "error_message": "Internal server error"
+      },
+      "expected_ui_values_optimistic": {
+        "item_SKU008_subtotal": 105.00,
+        "cart_total": 105.00
+      },
+      "expected_ui_values_after_rollback": {
+        "item_SKU008_subtotal": 70.00,
+        "cart_total": 70.00,
+        "error_toast": "Failed to update quantity. Please try again."
+      },
+      "pass_fail_rule": "Optimistic update shown briefly, then rolled back; error toast displayed",
+      "test_category": "network_failure"
+    }
+  ],
+  "test_configuration": {
+    "browser_viewport": {
+      "width": 1024,
+      "height": 768
+    },
+    "server_sync_latency_ms": 300,
+    "acceptable_ui_latency_ms": 100,
+    "screenshot_capture": "after_each_action",
+    "test_timeout_ms": 10000
+  }
+}
