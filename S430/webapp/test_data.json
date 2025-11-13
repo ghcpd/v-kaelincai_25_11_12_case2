@@ -1,0 +1,8 @@
+{
+  "scenarios": [
+    {"name": "Change quantity to 3", "qty": 3},
+    {"name": "Change quantity to 4", "qty": 4},
+    {"name": "Invalid input 0", "qty": 0},
+    {"name": "Invalid input 999", "qty": 999}
+  ]
+}

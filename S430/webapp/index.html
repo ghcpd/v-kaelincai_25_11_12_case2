@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cart Pricing Demo — Pre vs Post</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+  <div class="max-w-6xl mx-auto p-6">
+    <h1 class="text-3xl font-semibold mb-6">Real-time Cart Pricing — Pre (Stale) vs Post (Reactive)</h1>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section id="pre" class="bg-white rounded shadow p-5">
+        <h2 class="text-xl font-medium mb-3">Project A — Pre-Improvement (stale)</h2>
+        <div class="cart" data-type="pre">
+          <div class="cart-item mb-4 flex items-center justify-between">
+            <div>
+              <div class="font-medium">Widget A</div>
+              <div class="text-sm text-gray-500">$19.99 each</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="px-2 py-1 bg-gray-200 rounded decrement">−</button>
+              <input type="number" class="w-16 text-center quantity" min="1" max="99" value="2" />
+              <button class="px-2 py-1 bg-gray-200 rounded increment">+</button>
+            </div>
+            <div class="subtotal text-lg font-medium">$39.98</div>
+          </div>
+          <div class="pt-4 border-t text-right">
+            <div class="text-sm text-gray-500">Subtotal</div>
+            <div id="pre-total" class="text-2xl font-bold">$39.98</div>
+            <div class="mt-3">
+              <button id="pre-refresh" class="px-3 py-2 bg-blue-600 text-white rounded">Refresh totals (reload)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="post" class="bg-white rounded shadow p-5">
+        <h2 class="text-xl font-medium mb-3">Project B — Post-Improvement (reactive)</h2>
+        <div class="cart" data-type="post">
+          <div class="cart-item mb-4 flex items-center justify-between">
+            <div>
+              <div class="font-medium">Widget A</div>
+              <div class="text-sm text-gray-500">$19.99 each</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="px-2 py-1 bg-gray-200 rounded decrement">−</button>
+              <input type="number" class="w-16 text-center quantity" min="1" max="99" value="2" />
+              <button class="px-2 py-1 bg-gray-200 rounded increment">+</button>
+            </div>
+            <div class="subtotal text-lg font-medium">$39.98</div>
+          </div>
+          <div class="pt-4 border-t text-right">
+            <div class="text-sm text-gray-500">Subtotal</div>
+            <div id="post-total" class="text-2xl font-bold">$39.98</div>
+            <div class="mt-3 text-sm text-gray-500">Live update with optimistic sync</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <hr class="my-6" />
+    <div class="text-sm text-gray-600">
+      <p>Open dev tools and network tab to inspect calls. The server endpoints are under <code>/api/pre</code> and <code>/api/post</code>.</p>
+    </div>
+  </div>
+
+  <script src="/static/js/cart.js"></script>
+</body>
+</html>
